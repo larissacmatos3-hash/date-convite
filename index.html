@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Convite - Escolha sua data</title>
+  <style>
+    body { font-family: sans-serif; background: #e65a92; margin: 0; padding: 0; overflow-x: hidden; color: #333; }
+    .hearts-container { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+    .heart { position:absolute; width:20px; height:20px; background-color:#ff0000; transform:rotate(45deg); animation: float 10s linear infinite; opacity:0.7; }
+    .heart::before, .heart::after { content:''; position:absolute; width:20px; height:20px; background-color:#ff0000; border-radius:50%; }
+    .heart::before { top:-10px; left:0; } .heart::after { top:0; left:-10px; }
+    @keyframes float {
+      0% { transform:translateY(100vh) rotate(45deg); opacity:0; }
+      50% { opacity:0.8; }
+      100% { transform:translateY(-10vh) rotate(45deg); opacity:0; }
+    }
+    .page { display:none; max-width:760px; margin:40px auto; background:white; padding:24px; border-radius:12px; box-shadow:0 10px 30px rgba(20,20,50,.06); position:relative; z-index:1; text-align:center; }
+    .page.active { display:block; }
+    h1 { margin-top:0; }
+    input, select, textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:6px; font-size:16px; }
+    .actions { margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    button { padding:10px 14px; border-radius:8px; border:none; cursor:pointer; font-size:16px; }
+    button.primary { background:#6b5ce6; color:white; }
+    button.ghost { background:#f3f4f8; color:#222; }
+    .intro-content img, .page img { max-width:100%; border-radius:12px; margin-top:20px; }
+    .option-grid { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; justify-content:center; }
+    .option-btn { background:#f3f3f3; padding:16px; border-radius:10px; border:2px solid transparent; flex:1 1 180px; text-align:center; cursor:pointer; transition:all .2s; font-size:16px; }
+    .option-btn.active { background:#6b5ce6; color:white; border-color:#4e45b8; }
+    .final-message { font-size:28px; font-weight:bold; color:gold; text-shadow:0 0 10px gold; margin-top:20px; }
+    .summary { text-align:left; max-width:400px; margin:20px auto; line-height:1.5; font-size:16px; }
+  </style>
+</head>
+<body>
+  <div class="hearts-container"></div>
+  <form id="inviteForm">
+    <!-- Página 0: Intro -->
+    <div class="page" id="page0">
+      <div class="intro-content">
+        <h1>💌 Convite Especial 💌</h1>
+        <p>Olá cabeçuda! Usei todos os meus dotes em DEV para fazer este lindo convite para você. Escolha a data, o horário e o que vamos fazer no nosso encontro. OBS: Não existe a opção de dizer não (hahaha rsrsrs)! 💖</p>
+        <img src="https://i.pinimg.com/originals/1c/57/31/1c57316647107a7e93031ef8c7b6f1f5.gif" alt="Gif animado de coração" />
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" onclick="nextPage(1)">Começar</button>
+      </div>
+    </div>
+
+    <!-- Página 1: Data -->
+    <div class="page" id="page1">
+      <h1>Escolha a data</h1>
+      <input id="date" type="date" />
+      <div class="actions">
+        <button type="button" class="primary" onclick="nextPage(2)">Próximo</button>
+      </div>
+    </div>
+
+    <!-- Página 2: Horário -->
+    <div class="page" id="page2">
+      <h1>Escolha o horário</h1>
+      <select id="time"></select>
+      <div class="actions">
+        <button type="button" class="ghost" onclick="prevPage(1)">Voltar</button>
+        <button type="button" class="primary" onclick="nextPage(3)">Próximo</button>
+      </div>
+    </div>
+
+    <!-- Página 3: Atividades -->
+    <div class="page" id="page3">
+      <h1>Atividades</h1>
+      <div class="option-grid" id="activityOptions">
+        <div class="option-btn" data-value="Almoço">🍽️ Almoço</div>
+        <div class="option-btn" data-value="Cinema">🎬 Cinema</div>
+        <div class="option-btn" data-value="Jantar">🍝 Jantar</div>
+        <div class="option-btn" data-value="Café">☕ Café da tarde/manhã</div>
+        <div class="option-btn" data-value="Passeio">🚗 Sair doida por aí</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" onclick="prevPage(2)">Voltar</button>
+        <button type="button" class="primary" onclick="nextPage(4)">Próximo</button>
+      </div>
+    </div>
+
+    <!-- Página 4: Comida -->
+    <div class="page" id="page4">
+      <h1>Me diga sua preferência de comidas</h1>
+      <div class="option-grid" id="foodOptions">
+        <div class="option-btn" data-value="Babado forte">🍷 Jantarzinho chique</div>
+        <div class="option-btn" data-value="Xing Ling">🍣 Comida japonesa</div>
+        <div class="option-btn" data-value="Lanche">🍔 Lanche artesanal</div>
+        <div class="option-btn" data-value="Podrão do zé">🌭 Podrão da esquina</div>
+        <div class="option-btn" data-value="Lorona gelada">🍻 Cerveja geladinha com porção</div>
+        <div class="option-btn" data-value="Drinkzinho">🍸 Drink chique com petiscos</div>
+        <div class="option-btn" data-value="Tesão de vaca">🚗 Filme no carro com vizinho</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" onclick="prevPage(3)">Voltar</button>
+        <button type="button" class="primary" onclick="nextPage(5)">Próximo</button>
+      </div>
+    </div>
+
+    <!-- Página 5: Observações -->
+    <div class="page" id="page5">
+      <h1>Observações</h1>
+      <textarea id="notes" rows="3" placeholder="Deixe sua mensagem ou sugestão..."></textarea>
+      <div class="actions">
+        <button type="button" class="ghost" onclick="prevPage(4)">Voltar</button>
+        <button type="button" class="primary" onclick="nextPage(6)">Próximo</button>
+      </div>
+    </div>
+
+    <!-- Página 6: Locomoção -->
+    <div class="page" id="page6">
+      <h1>Como prefere que seja?</h1>
+      <img src="https://i.pinimg.com/originals/fa/98/fe/fa98fef72adb1a81aa9fa6d87f6f67fb.gif" alt="Gif locomoção">
+      <div class="option-grid" id="moveOptions">
+        <div class="option-btn" data-value="Buscada em casa">🏠 Ser buscada em casa</div>
+        <div class="option-btn" data-value="Me encontrar no lugar">📍 Me encontrar no lugar</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" onclick="prevPage(5)">Voltar</button>
+        <button type="button" class="primary" onclick="nextPage(7)">Próximo</button>
+      </div>
+    </div>
+
+    <!-- Página 7: Confirmação -->
+    <div class="page" id="page7">
+      <h1>Presença Confirmada!</h1>
+      <img src="https://i.pinimg.com/originals/84/2a/8b/842a8bf074734cb2936b0e3ce4711517.gif" alt="Gif confirmação">
+      <div class="summary">
+        <p><strong>Data:</strong> <span id="confDate"></span></p>
+        <p><strong>Horário:</strong> <span id="confTime"></span></p>
+        <p><strong>Atividade(s):</strong> <span id="confActivities"></span></p>
+        <p><strong>Comida:</strong> <span id="confFood"></span></p>
+        <p><strong>Locomoção:</strong> <span id="confMove"></span></p>
+        <p><strong>Observações:</strong> <span id="confNotes"></span></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" onclick="nextPage(8)">Finalizar</button>
+      </div>
+    </div>
+
+    <!-- Página 8: Encerramento -->
+    <div class="page" id="page8">
+      <h1 class="final-message">NOS VEMOS LÁ</h1>
+      <img src="https://i.pinimg.com/originals/8e/04/97/8e04975bee8f5b257463907f589acfab.gif" alt="Gif encerramento">
+    </div>
+  </form>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Corações flutuantes
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = 8 + Math.random() * 5 + 's';
+        heart.style.animationDelay = Math.random() * 5 + 's';
+        document.querySelector('.hearts-container').appendChild(heart);
+      }
+
+      const pages = document.querySelectorAll('.page');
+      const dateInput = document.getElementById('date');
+      const timeSelect = document.getElementById('time');
+      const notesInput = document.getElementById('notes');
+
+      function showPage(n) {
+        pages.forEach(p => p.classList.remove('active'));
+        document.getElementById('page' + n).classList.add('active');
+        if (n === 2) updateTimes();
+        if (n === 7) showConfirmation();
+      }
+
+      window.nextPage = (n) => showPage(n);
+      window.prevPage = (n) => showPage(n);
+
+      function updateTimes() {
+        timeSelect.innerHTML = '';
+        const selectedDate = new Date(dateInput.value);
+        const day = selectedDate.getDay();
+        const times = (day === 0 || day === 6)
+          ? Array.from({ length: 13 }, (_, i) => 9 + i)
+          : [18, 19, 20, 21];
+        times.forEach(h => {
+          const opt = document.createElement('option');
+          opt.value = `${String(h).padStart(2,'0')}:00`;
+          opt.textContent = `${String(h).padStart(2,'0')}:00`;
+          timeSelect.appendChild(opt);
+        });
+      }
+
+      // Iniciar com hoje
+      const today = new Date().toISOString().split('T')[0];
+      dateInput.setAttribute('min', today);
+
+      // Seleção de atividades (múltiplas)
+      document.querySelectorAll('#activityOptions .option-btn').forEach(btn => {
+        btn.addEventListener('click', () => btn.classList.toggle('active'));
+      });
+
+      // Seleção de comida (única)
+      document.querySelectorAll('#foodOptions .option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#foodOptions .option-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      // Seleção de locomoção (única)
+      document.querySelectorAll('#moveOptions .option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#moveOptions .option-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      function showConfirmation() {
+        document.getElementById('confDate').textContent = dateInput.value || '–';
+        document.getElementById('confTime').textContent = timeSelect.value || '–';
+        const acts = Array.from(document.querySelectorAll('#activityOptions .option-btn.active'))
+          .map(b => b.dataset.value).join(', ') || '–';
+        document.getElementById('confActivities').textContent = acts;
+        const food = document.querySelector('#foodOptions .option-btn.active');
+        document.getElementById('confFood').textContent = food ? food.dataset.value : '–';
+        const move = document.querySelector('#moveOptions .option-btn.active');
+        document.getElementById('confMove').textContent = move ? move.dataset.value : '–';
+        document.getElementById('confNotes').textContent = notesInput.value || '–';
+      }
+
+      // Inicializa exibindo a primeira página
+      showPage(0);
+    });
+  </script>
+</body>
+</html>
